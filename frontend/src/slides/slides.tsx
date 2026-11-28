@@ -1,7 +1,8 @@
 import { motion } from 'motion/react'
 import { ArrowRight, Check, ChevronRight, CircleX, Code, Play, Plug, ShieldCheck } from 'lucide-react'
-import { useState, type ComponentType, type ReactNode } from 'react'
+import { useState, type ComponentProps, type ComponentType, type ReactNode } from 'react'
 import { CodeBlock, limparJava } from '../components/CodeBlock'
+import GlitchText from '../components/GlitchText'
 import { METODOS, PADROES, PatternTag } from '../components/padroes'
 
 // Código-fonte real do projeto Java — os slides ficam sempre em sincronia com ele.
@@ -116,11 +117,34 @@ function Seta({ i, vertical = false }: { i: number; vertical?: boolean }) {
 
 // ── 1. Capa ──────────────────────────────────────────────────────────────
 
+const GLITCH_CAPA = {
+  mode: 'slices',
+  trigger: 'always',
+  speed: 1,
+  intensity: 0.5,
+  burstDuration: 0.6,
+  offset: 10,
+  skew: 0,
+  flicker: false,
+  enableShadows: true,
+  shadowColors: ['#f91390', '#f91390'],
+  // Herdam o tamanho e o peso do título em vez dos padrões do componente
+  fontSize: 'inherit',
+  fontWeight: 'inherit',
+} as const satisfies Omit<ComponentProps<typeof GlitchText>, 'children'>
+
 function Capa({ abrirSimulador, avancar }: SlideProps) {
   return (
     <div className="flex flex-col items-center text-center">
-      <motion.h1 {...entrada(0)} className="text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl">
-        Sistema de <span className="bg-accent px-2 [box-decoration-break:clone]">Pagamentos</span>
+      {/* Duas partes separadas: o glitch não quebra linha, então no celular cada uma fica numa linha */}
+      <motion.h1
+        {...entrada(0)}
+        className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl"
+      >
+        <GlitchText {...GLITCH_CAPA}>Sistema de</GlitchText>
+        <GlitchText {...GLITCH_CAPA}>
+          <span className="bg-accent px-2">Pagamentos</span>
+        </GlitchText>
       </motion.h1>
       <motion.p {...entrada(1)} className="mt-6 max-w-xl text-lg leading-relaxed text-fg-muted sm:text-xl">
         Como quatro design patterns organizam um sistema de pagamentos em Java.
