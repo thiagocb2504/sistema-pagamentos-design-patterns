@@ -19,6 +19,11 @@ export function Deck({ indice, irPara, abrirSimulador }: DeckProps) {
   }, [atual])
 
   const [telaCheia, setTelaCheia] = useState(false)
+
+  // O código começa escondido em cada slide; guardar o índice faz ele recolher sozinho ao trocar de slide.
+  const [codigoNoSlide, setCodigoNoSlide] = useState<number | null>(null)
+  const codigo = codigoNoSlide === atual
+  const alternarCodigo = useCallback(() => setCodigoNoSlide((s) => (s === atual ? null : atual)), [atual])
   const palco = useRef<HTMLDivElement>(null)
 
   const avancar = useCallback(() => irPara(Math.min(atual + 1, total - 1)), [atual, irPara, total])
@@ -37,6 +42,7 @@ export function Deck({ indice, irPara, abrirSimulador }: DeckProps) {
       } else if (e.key === 'Home') irPara(0)
       else if (e.key === 'End') irPara(total - 1)
       else if (e.key.toLowerCase() === 'f') alternarTelaCheia()
+      else if (e.key.toLowerCase() === 'c') alternarCodigo()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -59,10 +65,10 @@ export function Deck({ indice, irPara, abrirSimulador }: DeckProps) {
   const Slide = SLIDES[atual].componente
 
   return (
-    <div ref={palco} className="bg-grid relative flex h-full flex-col bg-bg">
-      <div className="h-1 w-full bg-line/50" role="presentation">
+    <div ref={palco} className="relative flex h-full flex-col bg-bg">
+      <div className="h-1.5 w-full bg-surface" role="presentation">
         <motion.div
-          className="h-full bg-strategy"
+          className="h-full bg-accent"
           initial={false}
           animate={{ width: `${((atual + 1) / total) * 100}%` }}
           transition={{ duration: 0.4, ease: 'easeOut' }}
@@ -99,14 +105,14 @@ export function Deck({ indice, irPara, abrirSimulador }: DeckProps) {
             aria-label={`${atual + 1} de ${total}: ${SLIDES[atual].titulo}`}
           >
             <div className="mx-auto flex min-h-full max-w-6xl flex-col justify-center px-4 py-10 sm:px-8 lg:px-12">
-              <Slide abrirSimulador={abrirSimulador} />
+              <Slide abrirSimulador={abrirSimulador} avancar={avancar} codigo={codigo} alternarCodigo={alternarCodigo} />
             </div>
           </motion.article>
         </AnimatePresence>
       </section>
 
       <nav
-        className="flex items-center justify-between gap-3 border-t border-line/70 bg-bg/80 px-4 py-3 backdrop-blur sm:px-6"
+        className="flex items-center justify-between gap-3 border-t border-fg/15 bg-bg px-4 py-3 sm:px-6"
         aria-label="Navegação dos slides"
       >
         <button
@@ -134,7 +140,7 @@ export function Deck({ indice, irPara, abrirSimulador }: DeckProps) {
                 >
                   <span
                     className={`block h-1.5 rounded-full transition-all duration-300 ${
-                      i === atual ? 'w-7 bg-strategy' : 'w-1.5 bg-fg-subtle/50 group-hover:bg-fg-muted'
+                      i === atual ? 'w-7 bg-fg' : 'w-1.5 bg-fg-subtle/40 group-hover:bg-fg-muted'
                     }`}
                   />
                 </button>
@@ -159,7 +165,7 @@ export function Deck({ indice, irPara, abrirSimulador }: DeckProps) {
           type="button"
           onClick={avancar}
           disabled={atual === total - 1}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg bg-strategy px-4 text-sm font-semibold text-[#0b1120] transition-[filter,opacity] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-30"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 btn-solido rounded-lg px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-30"
           aria-label="Próximo slide"
         >
           <span className="hidden sm:inline">Próximo</span>
