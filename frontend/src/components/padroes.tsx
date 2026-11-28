@@ -59,12 +59,7 @@ export function PatternTag({ padrao, className = '' }: { padrao: keyof typeof PA
   const Icone = p.icone
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-wide ${className}`}
-      style={{
-        color: p.cor,
-        borderColor: `color-mix(in srgb, ${p.cor} 35%, transparent)`,
-        background: `color-mix(in srgb, ${p.cor} 10%, transparent)`,
-      }}
+      className={`inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-fg bg-accent-2 px-3 py-1 text-xs font-semibold tracking-wide text-fg ${className}`}
     >
       <Icone className="size-3.5" aria-hidden="true" />
       {p.nome}

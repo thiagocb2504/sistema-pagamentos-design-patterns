@@ -1,31 +1,52 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
 
-  /* Superfícies */
-  --color-bg: #0b1120;
-  --color-surface: #111a2e;
-  --color-surface-2: #172238;
-  --color-line: #26334d;
-  --color-fg: #f1f5f9;
-  --color-fg-muted: #9fb0c8;
-  --color-fg-subtle: #6b7d99;
+  /* Preto, branco e detalhes rosa: cores chapadas, sem gradientes. */
+  --color-bg: #0e0e0f;
+  --color-surface: #18181b;
+  --color-surface-2: #26262b;
+  --color-line: #f5f5f5;
+  --color-fg: #f5f5f5;
+  --color-fg-muted: #c8c8cf;
+  --color-fg-subtle: #9d9da6;
 
-  /* Um tom por padrão de projeto — usado em toda a interface */
-  --color-strategy: #f59e0b;
-  --color-factory: #38bdf8;
-  --color-chain: #34d399;
-  --color-adapter: #a78bfa;
-  --color-model: #94a3b8;
+  --color-accent: #ff1493;
+  /* Rosa escurecido, para fundos de destaque sob texto branco */
+  --color-accent-2: #3a0a22;
 
-  --color-ok: #34d399;
-  --color-err: #f87171;
+  /* Sombra "dura" dos botões e cartões; nunca muda dentro do rosa */
+  --color-sombra: #f5f5f5;
+
+  /* Blocos de código e terminal */
+  --color-code: #0a0a0b;
+  --color-code-2: #1d1d21;
+
+  /* Os padrões compartilham o rosa; o nome e o ícone é que os diferenciam */
+  --color-strategy: var(--color-accent);
+  --color-factory: var(--color-accent);
+  --color-chain: var(--color-accent);
+  --color-adapter: var(--color-accent);
+  --color-model: var(--color-accent);
+
+  --color-ok: #86efac;
+  --color-err: #ff6b4a;
 }
 
 :root {
   color-scheme: dark;
+}
+
+/* Sobre o rosa, texto e contornos voltam a ser pretos — inclusive nos filhos */
+.bg-accent,
+.btn-solido {
+  --color-fg: #111111;
+  --color-fg-muted: #3a3a40;
+  --color-fg-subtle: #4d4d55;
+  --color-line: #111111;
+  color: var(--color-fg);
 }
 
 html,
@@ -43,20 +64,8 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Fundo com grade sutil, só decorativo */
-.bg-grid {
-  background-image:
-    radial-gradient(ellipse 80% 60% at 50% -10%, rgb(245 158 11 / 0.08), transparent 70%),
-    linear-gradient(to right, rgb(148 163 184 / 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(148 163 184 / 0.05) 1px, transparent 1px);
-  background-size:
-    100% 100%,
-    48px 48px,
-    48px 48px;
-}
-
 :focus-visible {
-  outline: 2px solid var(--color-strategy);
+  outline: 2px solid var(--color-fg);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -67,28 +76,126 @@ h3 {
   text-wrap: balance;
 }
 
-/* Realce de sintaxe Java */
+/* Botão principal: rosa chapado com sombra branca que "afunda" ao clicar */
+.btn-solido {
+  background: var(--color-accent);
+  border: 2px solid var(--color-fg);
+  box-shadow: 3px 3px 0 0 var(--color-sombra);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.btn-solido:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 0 var(--color-sombra);
+}
+.btn-solido:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+/*
+ * Rosa metálico: todo elemento rosa (bg-accent e botões principais) ganha
+ * 3 camadas de fundo, de cima para baixo:
+ *   1. um reflexo branco que atravessa a peça de tempos em tempos;
+ *   2. luz no topo e sombra embaixo, para dar volume;
+ *   3. faixas claras e escuras de rosa, como metal polido, que deslizam devagar.
+ * Fica depois de .btn-solido porque o "background" dele zeraria as camadas.
+ * O tom mais escuro (#ec1287) ainda dá 4,5:1 com o texto preto.
+ */
+
+/* Posições animadas separadamente: o reflexo e as faixas têm ritmos diferentes */
+@property --pos-brilho {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
+}
+@property --pos-metal {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+.bg-accent,
+.btn-solido {
+  background-image:
+    linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.6) 50%, transparent 58%),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.38), transparent 45%, rgb(0 0 0 / 0.1)),
+    linear-gradient(
+      160deg,
+      #ff7cc4 0%,
+      #ff1493 28%,
+      #ec1287 45%,
+      #ff9fd2 52%,
+      #ff1493 64%,
+      #ec1287 82%,
+      #ff6bbb 100%
+    );
+  background-size:
+    300% 100%,
+    100% 100%,
+    200% 100%;
+  background-position:
+    var(--pos-brilho) 0,
+    0 0,
+    var(--pos-metal) 0;
+  background-repeat: no-repeat;
+  animation:
+    brilho-passa 3.6s ease-in-out infinite,
+    metal-desliza 6s ease-in-out infinite alternate;
+}
+
+/* O reflexo cruza da esquerda para a direita e depois descansa um pouco */
+@keyframes brilho-passa {
+  0% {
+    --pos-brilho: 100%;
+  }
+  55%,
+  100% {
+    --pos-brilho: 0%;
+  }
+}
+
+/* As faixas do metal vão e voltam, como uma peça girando sob a luz */
+@keyframes metal-desliza {
+  from {
+    --pos-metal: 0%;
+  }
+  to {
+    --pos-metal: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-accent,
+  .btn-solido {
+    animation: none;
+  }
+}
+
+/* Realce de sintaxe Java (sobre fundo preto) */
 .tok-kw {
-  color: #c084fc;
+  color: #ff4fa8;
 }
 .tok-str {
-  color: #86efac;
+  color: #f6d7a7;
 }
 .tok-com {
-  color: #64748b;
+  color: #8a8a8a;
   font-style: italic;
 }
 .tok-type {
-  color: #7dd3fc;
+  color: #ffffff;
+  font-weight: 600;
 }
 .tok-fn {
-  color: #fcd34d;
+  color: #ffa3cf;
 }
 .tok-num {
-  color: #fdba74;
+  color: #f6d7a7;
 }
 .tok-ann {
-  color: #f9a8d4;
+  color: #ff4fa8;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -41,22 +41,22 @@ export default function App() {
 
   const aba = (ativa: boolean) =>
     `inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors ${
-      ativa ? 'bg-surface-2 text-fg shadow-sm' : 'text-fg-muted hover:text-fg'
+      ativa ? 'bg-accent' : 'text-fg-muted hover:text-fg'
     }`
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="flex h-full flex-col">
-        <header className="flex items-center justify-between gap-4 border-b border-line/70 bg-bg px-4 py-2.5 sm:px-6">
+        <header className="flex items-center justify-between gap-4 border-b border-fg/15 bg-bg px-4 py-2.5 sm:px-6">
           <a href="#/slides/1" className="flex items-center gap-2.5 rounded-md" aria-label="Sistema de Pagamentos — início">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-strategy/15 text-strategy">
+            <span className="flex size-8 items-center justify-center rounded-lg border-2 border-fg bg-accent">
               <CreditCard className="size-4.5" aria-hidden="true" />
             </span>
             <span className="hidden text-sm font-semibold sm:inline">
               Sistema de Pagamentos <span className="font-normal text-fg-subtle">· Design Patterns</span>
             </span>
           </a>
-          <nav className="flex gap-1 rounded-lg border border-line bg-surface p-1" aria-label="Seções">
+          <nav className="flex gap-1 rounded-lg border-2 border-fg bg-surface p-1" aria-label="Seções">
             <button
               type="button"
               className={aba(rota.tela === 'slides')}
